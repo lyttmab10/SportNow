@@ -1,0 +1,721 @@
+{
+  "entities": {
+    "Role": {
+      "title": "Role",
+      "description": "RBAC role definition matching the roles table (ADMIN, REFEREE, VIEWER).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": ["ADMIN", "REFEREE", "VIEWER"],
+          "maxLength": 20
+        },
+        "labelTh": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 255
+        }
+      },
+      "required": ["name", "labelTh", "description"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account and RBAC role stored privately per user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ADMIN", "REFEREE", "VIEWER"],
+          "maxLength": 20
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "fullName", "role", "isActive", "createdAt", "updatedAt"]
+    },
+    "Competition": {
+      "title": "Competition",
+      "description": "Internal competition category or tournament (เฟื่องฟ้าเกมส์, มหาลัยราชภัฏนครปฐม, พ.จ.น.ก).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "categoryType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "startDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "endDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "categoryType",
+        "description",
+        "startDate",
+        "endDate",
+        "isActive",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Sport": {
+      "title": "Sport",
+      "description": "Sport definition and scoring format (POINTS, SETS, TIME).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "scoreType": {
+          "type": "string",
+          "enum": ["POINTS", "SETS", "TIME"],
+          "maxLength": 16
+        },
+        "teamSize": {
+          "type": "integer"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "scoreType", "teamSize", "unit", "createdBy", "createdAt"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Competing team belonging to a competition with color coding and cumulative points.",
+      "type": "object",
+      "properties": {
+        "competitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "colorCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^#[0-9a-fA-F]{3,8}$"
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "wins": {
+          "type": "integer"
+        },
+        "draws": {
+          "type": "integer"
+        },
+        "losses": {
+          "type": "integer"
+        },
+        "totalPoints": {
+          "type": "integer"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "competitionId",
+        "name",
+        "colorCode",
+        "wins",
+        "draws",
+        "losses",
+        "totalPoints",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Athlete": {
+      "title": "Athlete",
+      "description": "Central athlete registry (staff-only read/write to protect student IDs).",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["MALE", "FEMALE", "OTHER"],
+          "maxLength": 16
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["studentId", "fullName", "gender", "department", "createdBy", "createdAt"]
+    },
+    "TeamAthlete": {
+      "title": "TeamAthlete",
+      "description": "Junction mapping athletes to teams with jersey number and position (no student ID exposed).",
+      "type": "object",
+      "properties": {
+        "teamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "athleteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "athleteName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "jerseyNumber": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "position": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "sportId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sportName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["teamId", "athleteId", "athleteName", "jerseyNumber", "position", "createdBy", "createdAt"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Scheduled or live match with embedded compact participant scoreboard summary for single-query real-time updates.",
+      "type": "object",
+      "properties": {
+        "competitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "competitionName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "categoryType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sportId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sportName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sportUnit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "scoreType": {
+          "type": "string",
+          "enum": ["POINTS", "SETS", "TIME"],
+          "maxLength": 16
+        },
+        "roundName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["UPCOMING", "LIVE", "FINISHED", "CANCELLED"],
+          "maxLength": 16
+        },
+        "refereeId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "refereeName": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "matchDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "endTime": {
+          "type": "string",
+          "maxLength": 5
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "participants": {
+          "type": "array",
+          "description": "Bounded summary list (max 8 teams) mirroring matchTeams for real-time mobile scoreboard."
+        },
+        "setScores": {
+          "type": "array",
+          "description": "Optional bounded list (max 10) of per-set score records {setNumber, homeScore, awayScore, winnerTeamId}."
+        },
+        "currentPeriod": {
+          "type": "integer",
+          "description": "Optional active set/quarter/half number (1..10)."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "competitionId",
+        "competitionName",
+        "categoryType",
+        "sportId",
+        "sportName",
+        "sportUnit",
+        "scoreType",
+        "roundName",
+        "status",
+        "refereeId",
+        "refereeName",
+        "matchDate",
+        "startTime",
+        "endTime",
+        "venue",
+        "participants",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "Dedicated schedule record synced 1:1 with matches for venue and timetable management.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "matchDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "endTime": {
+          "type": "string",
+          "maxLength": 5
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["matchId", "matchDate", "startTime", "endTime", "venue", "updatedAt"]
+    },
+    "MatchTeam": {
+      "title": "MatchTeam",
+      "description": "Relational junction of a team participating in a match with finalScore, result, and pointsEarned.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "finalScore": {
+          "type": "integer"
+        },
+        "result": {
+          "type": "string",
+          "enum": ["PENDING", "WIN", "LOSE", "DRAW"],
+          "maxLength": 16
+        },
+        "pointsEarned": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["matchId", "teamId", "finalScore", "result", "pointsEarned", "updatedAt"]
+    },
+    "ScoreLog": {
+      "title": "ScoreLog",
+      "description": "Immutable score change audit trail recorded by referees.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "scoreChange": {
+          "type": "integer"
+        },
+        "currentScore": {
+          "type": "integer"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "matchId",
+        "teamId",
+        "teamName",
+        "updatedBy",
+        "updatedByName",
+        "scoreChange",
+        "currentScore",
+        "note",
+        "createdAt"
+      ]
+    },
+    "Award": {
+      "title": "Award",
+      "description": "Medals, trophies, and special awards for competitions and sports.",
+      "type": "object",
+      "properties": {
+        "competitionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "competitionName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "sportId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sportName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "teamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teamName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "teamColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^#[0-9a-fA-F]{3,8}$"
+        },
+        "awardType": {
+          "type": "string",
+          "enum": ["GOLD", "SILVER", "BRONZE", "CHAMPION", "SPECIAL"],
+          "maxLength": 20
+        },
+        "awardName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "competitionId",
+        "competitionName",
+        "sportId",
+        "sportName",
+        "teamId",
+        "teamName",
+        "teamColor",
+        "awardType",
+        "awardName",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "SeedMeta": {
+      "title": "SeedMeta",
+      "description": "One-time demo seed sentinel document.",
+      "type": "object",
+      "properties": {
+        "seededBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "seededAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["seededBy", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/roles/{roleId}": {
+      "schema": { "$ref": "#/entities/Role" },
+      "description": "System RBAC roles reference table."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles (PII isolated to owner and admin)."
+    },
+    "/competitions/{competitionId}": {
+      "schema": { "$ref": "#/entities/Competition" },
+      "description": "Competition categories and tournaments (เฟื่องฟ้าเกมส์, มหาลัยราชภัฏนครปฐม, พ.จ.น.ก)."
+    },
+    "/sports/{sportId}": {
+      "schema": { "$ref": "#/entities/Sport" },
+      "description": "Sports catalog and scoring units."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Teams per competition with aggregated record and totalPoints."
+    },
+    "/athletes/{athleteId}": {
+      "schema": { "$ref": "#/entities/Athlete" },
+      "description": "Central athlete registry (staff-only access)."
+    },
+    "/teamAthletes/{membershipId}": {
+      "schema": { "$ref": "#/entities/TeamAthlete" },
+      "description": "Team roster memberships without student ID PII."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Live and scheduled matches with bounded participant summary."
+    },
+    "/schedules/{matchId}": {
+      "schema": { "$ref": "#/entities/Schedule" },
+      "description": "Match schedules (date, time, venue) linked 1:1 with matches."
+    },
+    "/matchTeams/{matchTeamId}": {
+      "schema": { "$ref": "#/entities/MatchTeam" },
+      "description": "Per-team final score, result, and points earned per match."
+    },
+    "/scores/{scoreId}": {
+      "schema": { "$ref": "#/entities/ScoreLog" },
+      "description": "Immutable score audit log written by referees."
+    },
+    "/awards/{awardId}": {
+      "schema": { "$ref": "#/entities/Award" },
+      "description": "Medals, championship trophies, and special awards."
+    },
+    "/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/SeedMeta" },
+      "description": "One-time initialization sentinel."
+    }
+  }
+}
